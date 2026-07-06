@@ -43,6 +43,7 @@ $pdo->exec("
     brand_id INT NOT NULL,
     name VARCHAR(255) NOT NULL,
     description TEXT,
+    stock INT DEFAULT 0,
     sku VARCHAR(100) UNIQUE,
     barcode VARCHAR(100),
     selling_price DECIMAL(12,2) NOT NULL,
@@ -55,5 +56,35 @@ $pdo->exec("
 
     FOREIGN KEY (category_id) REFERENCES categories(id),
     FOREIGN KEY (brand_id) REFERENCES brands(id)
+    );
+");
+
+// Create inventory table
+$pdo->exec("
+    CREATE TABLE IF NOT EXISTS inventory (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    product_id INT NOT NULL UNIQUE,
+    quantity INT DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (product_id) REFERENCES products(id)
+    );
+");
+
+// Create inventory_transactions table
+$pdo->exec("
+    CREATE TABLE IF NOT EXISTS inventory_transactions (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    product_id INT NOT NULL,
+    user_id INT NOT NULL,
+    type ENUM('stock_in','sale','return','adjustment') NOT NULL,
+    quantity INT NOT NULL,
+    reference VARCHAR(255),
+    remarks TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (product_id) REFERENCES products(id),
+    FOREIGN KEY (user_id) REFERENCES users(id)
     );
 ");

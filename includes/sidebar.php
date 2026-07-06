@@ -1,6 +1,6 @@
 <?php
 require_once 'session.php';
-define("BASE_URL", ""); 
+define("BASE_URL", "");
 ?>
 
 <aside class="sidebar" id="sidebar">
@@ -15,6 +15,7 @@ define("BASE_URL", "");
     <nav class="sidebar-nav">
         <a href="<?= BASE_URL ?>/dashboard.php" class="nav-link-side active"><i class="bi bi-grid-1x2"></i> Dashboard</a>
         <a href="<?= BASE_URL ?>/products/index.php" class="nav-link-side"><i class="bi bi-box-seam"></i> Products</a>
+        <a href="<?= BASE_URL ?>/inventory/index.php" class="nav-link-side"><i class="bi bi-clipboard-data"></i> Inventory</a>
         <a href="#" class="nav-link-side"><i class="bi bi-receipt"></i> Orders</a>
         <a href="#" class="nav-link-side"><i class="bi bi-cart4"></i> POS</a>
 
