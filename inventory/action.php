@@ -79,13 +79,12 @@ switch ($action) {
             $pdo->beginTransaction();
 
             $stmt = $pdo->prepare("
-                INSERT INTO inventory (product_id, stock, type)
-                VALUES (:product_id, :stock, :type)
+                INSERT INTO inventory (product_id, stock)
+                VALUES (:product_id, :stock)
             ");
             $stmt->execute([
                 ':product_id' => $productId,
                 ':stock' => $stock,
-                ':type' => 'stock_in',
             ]);
 
             $remarks = supplier_remarks($pdo, $supplierId, 'Initial stock');

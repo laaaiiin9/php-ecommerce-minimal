@@ -44,7 +44,6 @@ $inventorySql = "
         i.id,
         i.product_id,
         i.stock,
-        i.type,
         p.name AS product
     FROM inventory i
     LEFT JOIN products p ON p.id = i.product_id
@@ -60,9 +59,9 @@ foreach ($rows as $r) {
         'product_id' => (int) $r['product_id'],
         'product' => $r['product'] ?? 'Unknown product',
         'stock' => (int) $r['stock'],
-        'type' => $r['type'],
     ];
 }
+
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -98,7 +97,7 @@ foreach ($rows as $r) {
                             <i class="bi bi-list fs-5"></i>
                         </button>
                         <div class="topbar-title">
-                            <h1>Inventory</h1>
+                            <h1>Inventory <?php echo date('Y-m-d H:i:s'); ?></h1>
                             <p>Manage your furniture &amp; appliance stocks</p>
                         </div>
                     </div>

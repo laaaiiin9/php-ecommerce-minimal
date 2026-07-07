@@ -65,7 +65,7 @@ switch ($action) {
         ]);
 
         $_SESSION['success'] = 'timein';
-        header('Location: attendance.php');
+        header('Location: employee.php');
         exit;
     }
 

@@ -65,10 +65,17 @@ define("BASE_URL", "");
             class="nav-link-side <?= parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) === '/warranties/index.php' ? 'active' : '' ?>">
             <i class="bi bi-shield-check"></i> Warranty
         </a>
+        <?php if ($_SESSION['user']['role'] == 'employee') { ?>
         <a href="<?= BASE_URL ?>/attendance/employee.php"
             class="nav-link-side <?= parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) === '/attendance/employee.php' ? 'active' : '' ?>">
             <i class="bi bi-person-badge"></i> Attendance
         </a>
+        <?php } else { ?>
+        <a href="<?= BASE_URL ?>/attendance/index.php"
+            class="nav-link-side <?= parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) === '/attendance/index.php' ? 'active' : '' ?>">
+            <i class="bi bi-person-badge"></i> Employee Attendance
+        </a>
+        <?php } ?>
 
         <!--
         <div class="sidebar-section-label">Catalog</div>
@@ -104,7 +111,6 @@ define("BASE_URL", "");
         -->
 
         <div class="sidebar-section-label">System</div>
-        <a href="#" class="nav-link-side"><i class="bi bi-gear"></i> Settings</a>
         <a href="#" class="nav-link-side"><i class="bi bi-person-circle"></i> Users</a>
         <a href="<?= BASE_URL ?>/logout.php" class="nav-link-side"><i class="bi bi-box-arrow-right"></i> Logout</a>
     </nav>

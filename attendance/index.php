@@ -97,7 +97,7 @@ foreach ($rows as $r) {
                     <div class="info-table">
                         <h4>Attendance Records</h4>
                         <div class="filter-bar mb-3">
-                            <div class="gap-2 filter-table d-flex flex-wrap">
+                            <div class="gap-2 filter-table d-flex">
                                 <input type="text" id="searchInput" class="form-control"
                                     placeholder="Search by employee name">
                                 <select id="statusFilter" class="form-select" style="max-width: 180px;">
