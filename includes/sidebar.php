@@ -13,11 +13,62 @@ define("BASE_URL", "");
     </div>
 
     <nav class="sidebar-nav">
-        <a href="<?= BASE_URL ?>/dashboard.php" class="nav-link-side active"><i class="bi bi-grid-1x2"></i> Dashboard</a>
-        <a href="<?= BASE_URL ?>/products/index.php" class="nav-link-side"><i class="bi bi-box-seam"></i> Products</a>
-        <a href="<?= BASE_URL ?>/inventory/index.php" class="nav-link-side"><i class="bi bi-clipboard-data"></i> Inventory</a>
-        <a href="#" class="nav-link-side"><i class="bi bi-receipt"></i> Orders</a>
-        <a href="#" class="nav-link-side"><i class="bi bi-cart4"></i> POS</a>
+        <a href="<?= BASE_URL ?>/dashboard.php"
+            class="nav-link-side <?= parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) === '/dashboard.php' ? 'active' : '' ?>">
+            <i class="bi bi-grid-1x2"></i> Dashboard
+        </a>
+        <a href="#" class="nav-link-side" data-bs-toggle="collapse" data-bs-target="#menuProducts" aria-expanded="false">
+            <i class="bi bi-box-seam"></i> Products <i class="bi bi-chevron-down chevron"></i>
+        </a>
+        <ul class="nav-submenu collapse" id="menuProducts">
+            <li><a href="<?= BASE_URL ?>/products/index.php"
+                    class="nav-link-sub <?= parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) === '/products/index.php' ? 'active' : '' ?>">Products</a>
+            </li>
+            <li><a href="<?= BASE_URL ?>/categories/index.php"
+                    class="nav-link-sub <?= parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) === '/categories/index.php' ? 'active' : '' ?>">Categories</a>
+            </li>
+            <li><a href="<?= BASE_URL ?>/brands/index.php"
+                    class="nav-link-sub <?= parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) === '/brands/index.php' ? 'active' : '' ?>">Brands</a>
+            </li>
+        </ul>
+
+        <a href="#" class="nav-link-side" data-bs-toggle="collapse" data-bs-target="#menuInventory"
+            aria-expanded="false">
+            <i class="bi bi-clipboard-data"></i> Inventory <i class="bi bi-chevron-down chevron"></i>
+        </a>
+        <ul class="nav-submenu collapse" id="menuInventory">
+            <li><a href="<?= BASE_URL ?>/inventory/index.php"
+                    class="nav-link-sub <?= parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) === '/inventory/index.php' ? 'active' : '' ?>">Inventory</a>
+            </li>
+            <li><a href="<?= BASE_URL ?>/inventory/transactions.php"
+                    class="nav-link-sub <?= parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) === '/inventory/transactions.php' ? 'active' : '' ?>">Inventory
+                    Transactions</a></li>
+        </ul>
+
+        <a href="<?= BASE_URL ?>/customers/index.php"
+            class="nav-link-side <?= parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) === '/customers/index.php' ? 'active' : '' ?>">
+            <i class="bi bi-people"></i> Customers
+        </a>
+        <a href="<?= BASE_URL ?>/suppliers/index.php"
+            class="nav-link-side <?= parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) === '/suppliers/index.php' ? 'active' : '' ?>">
+            <i class="bi bi-people"></i> Suppliers
+        </a>
+        <a href="<?= BASE_URL ?>/pos/orders.php"
+            class="nav-link-side <?= parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) === '/pos/orders.php' ? 'active' : '' ?>">
+            <i class="bi bi-receipt"></i> Orders
+        </a>
+        <a href="<?= BASE_URL ?>/pos/index.php"
+            class="nav-link-side <?= parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) === '/pos/index.php' ? 'active' : '' ?>">
+            <i class="bi bi-cart4"></i> POS
+        </a>
+        <a href="<?= BASE_URL ?>/warranties/index.php"
+            class="nav-link-side <?= parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) === '/warranties/index.php' ? 'active' : '' ?>">
+            <i class="bi bi-shield-check"></i> Warranty
+        </a>
+        <a href="<?= BASE_URL ?>/attendance/employee.php"
+            class="nav-link-side <?= parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) === '/attendance/employee.php' ? 'active' : '' ?>">
+            <i class="bi bi-person-badge"></i> Attendance
+        </a>
 
         <!--
         <div class="sidebar-section-label">Catalog</div>

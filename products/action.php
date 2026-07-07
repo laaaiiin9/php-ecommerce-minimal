@@ -87,7 +87,7 @@ switch ($action) {
         $validator->unique('sku', $sku, 'products');
 
         $validator->required('barcode', $barcode);
-        $validator->unique('barcode', $barcode, 'barcode');
+        $validator->unique('barcode', $barcode, 'products');
 
         $validator->required('category_id', $categoryId);
         $validator->required('brand_id', $brandId);

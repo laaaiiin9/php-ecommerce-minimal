@@ -2,7 +2,7 @@
 
 $host = "localhost";
 $user = "root";
-$pass = "";
+$pass = "123";
 $port = "3306";
 $db = "ecommerce";
 

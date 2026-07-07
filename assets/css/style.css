@@ -778,6 +778,7 @@ body {
     color: white;
     font-size: 0.95rem;
     padding: 0.5rem 0.7rem;
+    margin: 0.3rem;
 }
 
 .action-icon-btn:hover {

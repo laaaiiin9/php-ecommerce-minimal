@@ -1,0 +1,66 @@
+.badge-warranty {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 11px;
+            border-radius: 20px;
+            font-size: 0.73rem;
+            font-weight: 600;
+            text-transform: capitalize;
+        }
+        .badge-active  { background: #dcfce7; color: #15803d; }
+        .badge-expired { background: #f1f5f9; color: #64748b; }
+        .badge-claimed { background: #ede9fe; color: #6d28d9; }
+
+        .days-pill {
+            display: inline-block;
+            padding: 2px 9px;
+            border-radius: 12px;
+            font-size: 0.72rem;
+            font-weight: 600;
+        }
+        .days-ok      { background: #dcfce7; color: #15803d; }
+        .days-warn    { background: #fef9c3; color: #a16207; }
+        .days-expired { background: #fee2e2; color: #b91c1c; }
+
+        /* Detail modal summary rows */
+        .w-summary-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding: 7px 0;
+            font-size: 0.875rem;
+            border-bottom: 1px solid #f1f5f9;
+            gap: 12px;
+        }
+        .w-summary-row:last-child { border-bottom: none; }
+        .w-summary-row .lbl { color: #64748b; font-weight: 500; white-space: nowrap; }
+        .w-summary-row .val { font-weight: 600; color: #1e293b; text-align: right; word-break: break-word; }
+
+        .section-label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            color: #94a3b8;
+            margin-bottom: 6px;
+        }
+
+        .return-info {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-left: 4px solid #16a34a;
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 0.83rem;
+            color: #15803d;
+        }
+        .claim-warning {
+            background: #fef9c3;
+            border: 1px solid #fde68a;
+            border-left: 4px solid #f59e0b;
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 0.83rem;
+            color: #92400e;
+        }

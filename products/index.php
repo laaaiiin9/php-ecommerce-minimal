@@ -63,14 +63,58 @@ $productSql = "
 $productStmt = $pdo->query($productSql);
 $rows = $productStmt->fetchAll(PDO::FETCH_ASSOC);
 
-// NOTE: your `products` table has no stock/quantity column yet, so
-// there is nothing to derive "Low Stock" / "Out of Stock" from besides
-// the `status` column you already store.
+// Status shown on the badge/pill is a blend of the manual `status` column
+// (active/inactive — things like "discontinued") and the real stock count:
+//   - status = inactive, OR stock = 0   -> Out of Stock
+//   - stock <= 5                        -> Low Stock
+//   - otherwise                         -> In Stock
+// The Status <select> in the Add/Edit form still edits the raw column.
 $statusLabels = [
     'active' => 'In Stock',
     'lowstock' => 'Low Stock',
     'inactive' => 'Out of Stock',
 ];
+
+function compute_display_status(PDO $pdo, string $rawStatus, int $productId): string
+{
+    $stmt = $pdo->prepare("
+        SELECT stock
+        FROM inventory
+        WHERE product_id = :product_id
+    ");
+
+    $stmt->execute([
+        ':product_id' => $productId,
+    ]);
+
+    $stock = (int) $stmt->fetchColumn();
+
+    if ($rawStatus === 'inactive' || $stock <= 0) {
+        return 'inactive';
+    }
+
+    if ($stock <= 5) {
+        return 'lowstock';
+    }
+
+    return 'active';
+}
+
+function getProductStocks(PDO $pdo, int $productId): int
+{
+    $stmt = $pdo->prepare("
+        SELECT stock
+        FROM inventory
+        WHERE product_id = :product_id
+    ");
+
+    $stmt->execute([
+        ':product_id' => $productId,
+    ]);
+
+    $stock = (int) $stmt->fetchColumn();
+    return $stock;
+}
 
 $products = [];
 foreach ($rows as $r) {
@@ -83,11 +127,12 @@ foreach ($rows as $r) {
         'barcode' => $r['barcode'],
         'category' => $r['category'] ?? 'Uncategorized',
         'brand' => $r['brand'] ?? 'Unbranded',
-        'price' => (float) $r['selling_price'],
+        'selling_price' => (float) $r['selling_price'],
         'cost_price' => (float) $r['cost_price'],
         'warranty_months' => (int) $r['warranty_months'],
-        'stock' => null, // TODO: replace once a stock/quantity column exists
+        'stock' => getProductStocks($pdo, $r['id']),
         'status' => $r['status'],
+        'display_status' => compute_display_status($pdo, $r['status'], $r['id']),
         'image' => $r['image'],
         'description' => $r['description'] ?? '',
     ];
@@ -100,12 +145,12 @@ foreach ($rows as $r) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= $title ?? "Products" ?> - Retail Management System</title>
-    <link rel="stylesheet" href="../../assets/css/bootstrap.min.css">
+    <link rel="stylesheet" href="../assets/css/bootstrap.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet"
         href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css">
-    <link rel="stylesheet" href="../../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/style.css">
 </head>
 
 <body>
@@ -133,11 +178,7 @@ foreach ($rows as $r) {
                     </div>
 
                     <div class="d-flex align-items-center gap-2 flex-wrap">
-                        <button class="topbar-icon-btn">
-                            <i class="bi bi-bell"></i>
-                            <span class="badge-dot">3</span>
-                        </button>
-                        <span class="topbar-date d-none d-sm-inline">May 21, 2025 &nbsp;|&nbsp; Wednesday</span>
+                        <span class="topbar-date d-none d-sm-inline" id="topbarDateTime"></span>
                     </div>
                 </div>
 
@@ -166,7 +207,8 @@ foreach ($rows as $r) {
                                     <option value="">All Categories</option>
                                     <?php foreach ($categories as $c): ?>
                                         <option value="<?= htmlspecialchars($c['name']) ?>">
-                                            <?= htmlspecialchars($c['name']) ?></option>
+                                            <?= htmlspecialchars($c['name']) ?>
+                                        </option>
                                     <?php endforeach; ?>
                                 </select>
 
@@ -174,7 +216,8 @@ foreach ($rows as $r) {
                                     <option value="">All Brands</option>
                                     <?php foreach ($brands as $b): ?>
                                         <option value="<?= htmlspecialchars($b['name']) ?>">
-                                            <?= htmlspecialchars($b['name']) ?></option>
+                                            <?= htmlspecialchars($b['name']) ?>
+                                        </option>
                                     <?php endforeach; ?>
                                 </select>
 
@@ -198,8 +241,8 @@ foreach ($rows as $r) {
                                     <th>SKU</th>
                                     <th>Category</th>
                                     <th>Brand</th>
-                                    <th>Price</th>
-                                    <th>Stock</th>
+                                    <th>Selling Price</th>
+                                    <th>Cost Price</th>
                                     <th>Status</th>
                                     <th></th>
                                 </tr>
@@ -363,13 +406,13 @@ foreach ($rows as $r) {
                                     class="form-control">
                                 <div class="invalid-feedback d-block" data-error-for="cost_price"></div>
                             </div>
+
                             <div class="col-md-4">
                                 <label class="form-label-custom">Warranty (months)</label>
                                 <input type="number" step="1" min="0" name="warranty_months" id="fieldWarranty"
                                     class="form-control" value="0">
                                 <div class="invalid-feedback d-block" data-error-for="warranty_months"></div>
                             </div>
-
                             <div class="col-md-6">
                                 <label class="form-label-custom">Status</label>
                                 <select name="status" id="fieldStatus" class="form-select">
@@ -379,9 +422,9 @@ foreach ($rows as $r) {
                                 <div class="invalid-feedback d-block" data-error-for="status"></div>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label-custom">BARCODE <span class="req">*</span></label>
+                                <label class="form-label-custom">Barcode <span class="req">*</span></label>
                                 <input type="text" name="barcode" id="fieldBarCode" class="form-control">
-                                <div class="invalid-feedback d-block" data-error-for="fieldBarCode"></div>
+                                <div class="invalid-feedback d-block" data-error-for="barcode"></div>
                             </div>
 
                             <div class="col-12">
@@ -429,7 +472,7 @@ foreach ($rows as $r) {
 
     <footer></footer>
 
-    <script src="../../assets/js/bootstrap.min.js"></script>
+    <script src="../assets/js/bootstrap.min.js"></script>
     <script>
         // ============================================================
         // Dataset from the database (via PHP)
@@ -459,9 +502,14 @@ foreach ($rows as $r) {
             return '₱' + Number(n).toLocaleString('en-PH', { minimumFractionDigits: 2 });
         }
 
-        function formatStock(stock) {
-            return (stock === null || stock === undefined) ? '—' : stock;
+        function updateDateTime() {
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            const now = new Date();
+            document.getElementById('topbarDateTime').innerHTML =
+                `${months[now.getMonth()]} ${now.getDate()}, ${now.getFullYear()} &nbsp;|&nbsp; ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`;
         }
+        setInterval(updateDateTime, 1000);
+        updateDateTime();
 
         function applyFilters() {
             const q = searchInput.value.trim().toLowerCase();
@@ -473,7 +521,7 @@ foreach ($rows as $r) {
                 const matchesSearch = !q || p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q);
                 const matchesCategory = !cat || p.category === cat;
                 const matchesBrand = !brand || p.brand === brand;
-                const matchesStatus = !status || p.status === status;
+                const matchesStatus = !status || p.display_status === status;
                 return matchesSearch && matchesCategory && matchesBrand && matchesStatus;
             });
 
@@ -506,9 +554,9 @@ foreach ($rows as $r) {
                     <td class="text-muted">${p.sku}</td>
                     <td>${p.category}</td>
                     <td>${p.brand}</td>
-                    <td class="fw-semibold">${formatPrice(p.price)}</td>
-                    <td>${formatStock(p.stock)}</td>
-                    <td><span class="status-pill ${p.status}">${statusLabels[p.status] ?? p.status}</span></td>
+                    <td class="fw-semibold">${formatPrice(p.selling_price)}</td>
+                    <td class="fw-semibold">${formatPrice(p.cost_price)}</td>
+                    <td><span class="status-pill ${p.display_status}">${statusLabels[p.display_status] ?? p.display_status}</span></td>
                     <td>
                         <button class="action-icon-btn" title="View" onclick="openViewModal(${p.id})"><i class="bi bi-eye"></i></button>
                         <button class="action-icon-btn" title="Edit" onclick="openEditModal(${p.id})"><i class="bi bi-pencil"></i></button>
@@ -573,19 +621,18 @@ foreach ($rows as $r) {
             document.getElementById('viewImage').alt = p.name;
             document.getElementById('viewName').textContent = p.name;
             document.getElementById('viewSku').textContent = 'SKU: ' + p.sku;
-            document.getElementById('viewBarCode').textContent = 'BarCode: ' + p.barcode;
+            document.getElementById('viewBarCode').textContent = 'Barcode: ' + p.barcode;
             document.getElementById('viewCategory').textContent = p.category;
             document.getElementById('viewBrand').textContent = p.brand;
             document.getElementById('viewPrice').textContent = formatPrice(p.price);
             document.getElementById('viewCostPrice').textContent = formatPrice(p.cost_price);
             document.getElementById('viewWarranty').textContent = p.warranty_months + ' months';
-            document.getElementById('viewStock').textContent =
-                (p.stock === null || p.stock === undefined) ? 'Not tracked yet' : p.stock + ' units';
+            document.getElementById('viewStock').textContent = p.stock + ' units';
             document.getElementById('viewDescription').textContent = p.description || 'No description available.';
 
             const statusEl = document.getElementById('viewStatus');
-            statusEl.textContent = statusLabels[p.status] ?? p.status;
-            statusEl.className = 'status-pill ' + p.status;
+            statusEl.textContent = statusLabels[p.display_status] ?? p.display_status;
+            statusEl.className = 'status-pill ' + p.display_status;
 
             new bootstrap.Modal(document.getElementById('viewProductModal')).show();
         }
@@ -684,7 +731,7 @@ foreach ($rows as $r) {
             document.getElementById('fieldBarCode').value = prefillOld?.barcode ?? p.barcode;
             document.getElementById('fieldCategory').value = prefillOld?.category_id ?? p.category_id;
             document.getElementById('fieldBrand').value = prefillOld?.brand_id ?? p.brand_id;
-            document.getElementById('fieldSellingPrice').value = prefillOld?.selling_price ?? p.price;
+            document.getElementById('fieldSellingPrice').value = prefillOld?.selling_price ?? p.selling_price;
             document.getElementById('fieldCostPrice').value = prefillOld?.cost_price ?? p.cost_price;
             document.getElementById('fieldWarranty').value = prefillOld?.warranty_months ?? p.warranty_months;
             document.getElementById('fieldStatus').value = prefillOld?.status ?? p.status;
