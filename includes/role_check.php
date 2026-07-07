@@ -15,7 +15,7 @@ function requireRole($allowedRoles) {
     $userRole = $_SESSION['user']['role'];
 
     if (!in_array($userRole, $allowedRoles, true)) {
-        header("Location: unauthorized.php");
+        header("Location: /unauthorized.php");
         exit;
     }
 }
